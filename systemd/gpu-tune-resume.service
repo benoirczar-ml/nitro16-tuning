@@ -1,0 +1,11 @@
+[Unit]
+Description=GPU tune: profil + restart nvidia-powerd po wybudzeniu NVIDIA
+After=nvidia-resume.service systemd-suspend.service systemd-hibernate.service
+[Service]
+Type=oneshot
+TimeoutStartSec=60
+ExecStart=/bin/sleep 4
+ExecStart=-/usr/bin/timeout 20 /usr/local/bin/gpu-tune apply
+ExecStart=-/usr/local/bin/powerd-watchdog resume
+[Install]
+WantedBy=systemd-suspend.service systemd-hibernate.service

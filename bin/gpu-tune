@@ -1,0 +1,14 @@
+#!/bin/bash
+# gpu-tune [apply|set <profil>|status|reset]
+PY=/opt/tuning/venv/bin/python
+off() { $PY -c "import pynvml as n;n.nvmlInit();h=n.nvmlDeviceGetHandleByIndex(0);n.nvmlDeviceSetGpcClkVfOffset(h,$1);n.nvmlDeviceSetMemClkVfOffset(h,$2)"; }
+apply() { . /etc/gpu-tune.conf; L=$(eval echo \$${PROFILE}_LOCK); C=$(eval echo \$${PROFILE}_CORE); M=$(eval echo \$${PROFILE}_MEM)
+  nvidia-smi -pm 1 >/dev/null
+  if [ "$L" = 0 ]; then nvidia-smi -rgc >/dev/null; else nvidia-smi -lgc 210,$L >/dev/null; fi
+  off $C $M; logger -t gpu-tune "applied $PROFILE lock=$L core=$C mem=$M"; }
+case "$1" in
+  apply) apply;;
+  set) sed -i "s/^PROFILE=.*/PROFILE=$2/" /etc/gpu-tune.conf; apply; echo "profil: $2";;
+  reset) nvidia-smi -rgc >/dev/null; off 0 0; echo reset;;
+  *) . /etc/gpu-tune.conf; echo "profil: $PROFILE"; $PY -c "import pynvml as n;n.nvmlInit();h=n.nvmlDeviceGetHandleByIndex(0);print(\"core_off\",n.nvmlDeviceGetGpcClkVfOffset(h),\"mem_off\",n.nvmlDeviceGetMemClkVfOffset(h),\"maxmem\",n.nvmlDeviceGetMaxClockInfo(h,n.NVML_CLOCK_MEM))"; nvidia-smi --query-gpu=clocks.gr,clocks.mem,power.draw,temperature.gpu --format=csv;;
+esac

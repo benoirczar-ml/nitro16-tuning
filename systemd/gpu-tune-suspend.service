@@ -1,0 +1,9 @@
+[Unit]
+Description=GPU tune: zegary fabryczne przed uspieniem NVIDIA
+Before=nvidia-suspend.service nvidia-hibernate.service systemd-suspend.service systemd-hibernate.service
+[Service]
+Type=oneshot
+TimeoutStartSec=20
+ExecStart=/usr/bin/timeout 15 /usr/local/bin/gpu-tune reset
+[Install]
+WantedBy=systemd-suspend.service systemd-hibernate.service

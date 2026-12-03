@@ -1,0 +1,6 @@
+[Unit]
+Description=Straznik nvidia-powerd (blokada P3)
+After=nvidia-powerd.service
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/powerd-watchdog check

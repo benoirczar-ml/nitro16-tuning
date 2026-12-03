@@ -1,0 +1,13 @@
+#!/bin/bash
+# tryb [wydajny|zrownowazony|cichy|status] -- jeden przelacznik: platforma + CPU + GPU (to samo co "Tryb zasilania" w GNOME)
+case "$1" in
+  wydajny|performance) powerprofilesctl set performance;;
+  zrownowazony|balanced) powerprofilesctl set balanced;;
+  cichy|power-saver) powerprofilesctl set power-saver;;
+  status|"") ;;
+  *) echo "uzycie: tryb [wydajny|zrownowazony|cichy|status]"; exit 1;;
+esac
+[ -n "$1" ] && [ "$1" != status ] && sleep 4
+echo "platforma: $(cat /sys/firmware/acpi/platform_profile)  (GNOME: $(powerprofilesctl get))"
+echo "CPU: $(grep ^PROFILE= /etc/cpu-tune.conf | cut -d= -f2)   GPU: $(grep ^PROFILE= /etc/gpu-tune.conf | cut -d= -f2)"
+echo "limit mocy GPU: $(nvidia-smi --query-gpu=enforced.power.limit --format=csv,noheader)"

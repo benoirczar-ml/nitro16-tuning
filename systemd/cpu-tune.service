@@ -1,0 +1,10 @@
+[Unit]
+Description=CPU power limits (ryzenadj) + watchdog
+After=multi-user.target
+[Service]
+ExecStart=/usr/local/bin/cpu-tune watch
+Restart=always
+RestartSec=5
+Nice=10
+[Install]
+WantedBy=multi-user.target

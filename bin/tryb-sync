@@ -1,0 +1,21 @@
+#!/bin/bash
+# tryb-sync -- dopasowuje profile CPU (cpu-tune) i GPU (gpu-tune) do profilu platformy (przelacznik "Tryb zasilania" w GNOME)
+# performance -> wydajny | balanced -> zrownowazony | low-power/quiet -> cichy (te same nazwy w cpu-tune i gpu-tune)
+map() { case "$1" in
+  performance|balanced-performance) echo "wydajny wydajny";;
+  balanced) echo "zrownowazony zrownowazony";;
+  low-power|quiet|cool) echo "cichy cichy";;
+  *) echo "";; esac; }
+apply() { set -- $(map "$1"); [ -z "$1" ] && return
+  . /etc/cpu-tune.conf; [ "$PROFILE" != "$1" ] && /usr/local/bin/cpu-tune set "$1" >/dev/null
+  . /etc/gpu-tune.conf; [ "$PROFILE" != "$2" ] && timeout 20 /usr/local/bin/gpu-tune set "$2" >/dev/null
+  logger -t tryb-sync "platforma=$P -> cpu=$1 gpu=$2"; }
+LAST=""
+while :; do
+  P=$(cat /sys/firmware/acpi/platform_profile 2>/dev/null)
+  # nie ruszamy GPU w trakcie usypiania/wybudzania
+  if [ -n "$P" ] && [ "$P" != "$LAST" ] && ! systemctl list-jobs --no-legend 2>/dev/null | grep -qE 'systemd-(suspend|hibernate)|sleep.target'; then
+    apply "$P"; LAST=$P
+  fi
+  sleep 3
+done

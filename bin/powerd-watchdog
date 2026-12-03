@@ -1,0 +1,14 @@
+#!/bin/bash
+# powerd-watchdog [check|resume] -- restart nvidia-powerd, gdy karta utknela w P2/P3/P5 z flagami SW Power Cap + SW Thermal (0x24)
+# resume: po wybudzeniu restart zawsze
+LOG="logger -t powerd-watchdog"
+systemctl list-jobs --no-legend 2>/dev/null | grep -qE 'systemd-(suspend|hibernate)|sleep.target' && exit 0
+if [ "$1" = resume ]; then systemctl restart nvidia-powerd && $LOG "restart po wybudzeniu"; exit 0; fi
+R=$(timeout 10 nvidia-smi --query-gpu=pstate,clocks_event_reasons.active --format=csv,noheader 2>/dev/null) || exit 0
+P=${R%%,*}; F=$(( ${R##*, } ))
+if [[ $P =~ ^P[235]$ ]] && (( (F & 0x24) == 0x24 )); then
+  ST=/run/powerd-watchdog.last; NOW=$(date +%s); LAST=$(cat $ST 2>/dev/null || echo 0)
+  (( NOW - LAST < 300 )) && exit 0
+  echo $NOW > $ST; systemctl restart nvidia-powerd; $LOG "karta utknela ($R) -> restart nvidia-powerd"
+fi
+exit 0

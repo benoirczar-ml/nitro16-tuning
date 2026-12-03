@@ -1,0 +1,38 @@
+### B_moje_bal  2026-11-29 14:24:44
+profil=performance powerd=active core_off 250 mem_off 3300 maxmem 9501
+115.00 W, P8
+--- gpubench
+# NVIDIA GeForce RTX 4060 Laptop GPU  SM=24  L2=32768 KB  smem/SM=100 KB  regs/SM=65536  bus=128 bit
+FP32 FMA (rdzenie CUDA)                14.16 TFLOPS  | 2532 MHz   50.0 W  58 C
+FP16 HFMA2 (rdzenie CUDA)              14.71 TFLOPS  | 2625 MHz   51.3 W  59 C
+SGEMM FP32                              9.74 TFLOPS  | 2625 MHz   89.3 W  68 C
+TF32 tensor (akum. FP32)               15.11 TFLOPS  | 2625 MHz   70.6 W  62 C
+FP16 tensor, akum. FP32                30.80 TFLOPS  | 2625 MHz   58.4 W  60 C
+FP16 tensor, akum. FP16                59.61 TFLOPS  | 2625 MHz   75.2 W  63 C
+BF16 tensor, akum. FP32                30.83 TFLOPS  | 2625 MHz   63.4 W  61 C
+INT8 tensor, akum. INT32              117.96 TOPS    | 2625 MHz   66.0 W  63 C
+FP8 e4m3 tensor, akum. FP32            60.00 TFLOPS  | 2625 MHz   62.2 W  61 C
+VRAM odczyt (kernel)                  285.76 GB/s    | 2625 MHz   56.3 W  57 C
+VRAM kopia (kernel, R+W)              260.80 GB/s    | 2625 MHz   53.8 W  56 C
+L2 odczyt (16 MB)                    1002.51 GB/s    | 2625 MHz   47.4 W  58 C
+PCIe H2D (pinned)                      13.42 GB/s    | 2625 MHz   28.6 W  53 C
+PCIe D2H (pinned)                      13.52 GB/s    | 2625 MHz   25.3 W  52 C
+PCIe H2D (pageable)                    13.18 GB/s    | 2625 MHz   25.0 W  52 C
+PCIe D2H (pageable)                    13.23 GB/s    | 2625 MHz   24.1 W  51 C
+--- llama-bench Qwen3.5-9B Q4_K_M (100% GPU)
+| model                          |       size |     params | backend    | ngl |  fa |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | --: | --: | --------------: | -------------------: |
+| qwen35 9B Q4_K - Medium        |   5.28 GiB |     8.95 B | CUDA       |  99 |   1 |           pp512 |      2424.85 ± 46.04 |
+| qwen35 9B Q4_K - Medium        |   5.28 GiB |     8.95 B | CUDA       |  99 |   1 |          pp4096 |      2418.01 ± 10.46 |
+| qwen35 9B Q4_K - Medium        |   5.28 GiB |     8.95 B | CUDA       |  99 |   1 |           tg128 |         50.40 ± 0.12 |
+
+build: 244640b (1)
+--- llama-bench Qwen3.6-35B-A3B (config llama-agent: ncmoe 38)
+| model                          |       size |     params | backend    | ngl |  n_cpu_moe | n_batch | n_ubatch | type_k | type_v |  fa |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | --: | ---------: | ------: | -------: | -----: | -----: | --: | --------------: | -------------------: |
+| qwen35moe 35B.A3B Q4_K - Medium |  20.60 GiB |    34.66 B | CUDA       |  99 |         38 |    4096 |     4096 |   q8_0 |   q8_0 |   1 |          pp4096 |      1629.27 ± 11.71 |
+| qwen35moe 35B.A3B Q4_K - Medium |  20.60 GiB |    34.66 B | CUDA       |  99 |         38 |    4096 |     4096 |   q8_0 |   q8_0 |   1 |           tg128 |         33.69 ± 0.41 |
+
+build: 244640b (1)
+### koniec 14:26:09
+DONE

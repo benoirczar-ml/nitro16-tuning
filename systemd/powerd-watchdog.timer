@@ -1,0 +1,8 @@
+[Unit]
+Description=Straznik nvidia-powerd co minute
+[Timer]
+OnBootSec=90
+OnUnitActiveSec=60
+AccuracySec=10
+[Install]
+WantedBy=timers.target
